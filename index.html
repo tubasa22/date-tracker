@@ -31,7 +31,7 @@
     input:focus { outline: 3px solid #3874d826; border-color: #3874d8; }
     .result { margin-top: 22px; padding: 22px; border-radius: 17px; color: white; background: linear-gradient(135deg, #102a43, #1c496d); }
     .result small { color: #b9d4ec; font-size: 15px; }
-    .result h2 { margin: 8px 0 7px; font-size: clamp(26px, 7vw, 40px); line-height: 1.1; letter-spacing: -.055em; }
+    .result h2 { margin: 8px 0 7px; font-size: clamp(25px, 7vw, 36px); line-height: 1.2; letter-spacing: -.055em; word-break: keep-all; overflow-wrap: normal; }
     .result p { margin: 0; color: #d8eafa; font-size: 16px; }
     .tip { margin: 20px 0 0; color: #8292a5; font-size: 14px; line-height: 1.5; text-align: center; }
     .add-button { width: 100%; margin-top: 18px; padding: 16px; border: 0; border-radius: 12px; color: #fff; background: #3874d8; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
@@ -108,6 +108,7 @@
       ...item,
       records: item.records || []
     }));
+    let selectedPersonId = null;
 
     function update() {
       if (!dateEl.value) {
@@ -121,8 +122,22 @@
       answerEl.textContent = format.format(result);
       captionEl.textContent = nameEl.value.trim() ? `${nameEl.value.trim()} 님의 90일 후 날짜입니다.` : '입력한 기준 날짜에서 90일을 더한 날짜입니다.';
     }
-    nameEl.addEventListener('input', update);
+    nameEl.addEventListener('input', () => { selectedPersonId = null; update(); });
     dateEl.addEventListener('input', update);
+    dateEl.addEventListener('change', () => {
+      if (!selectedPersonId || !dateEl.value) return;
+      const item = history.find(entry => entry.id === selectedPersonId);
+      if (!item || item.base === dateEl.value) return;
+      const [y, m, d] = dateEl.value.split('-').map(Number);
+      const result = new Date(y, m - 1, d); result.setDate(result.getDate() + 90);
+      item.records.unshift({ base: item.base, target: item.target });
+      item.base = dateEl.value;
+      item.target = result.toISOString().slice(0, 10);
+      item.updatedAt = Date.now();
+      history = [item, ...history.filter(entry => entry !== item)];
+      localStorage.setItem('dateTrackerHistory', JSON.stringify(history));
+      renderHistory();
+    });
     addButton.addEventListener('click', () => {
       if (!nameEl.value.trim() || !dateEl.value) { alert('이름과 기준 날짜를 모두 입력해 주세요.'); return; }
       const [y, m, d] = dateEl.value.split('-').map(Number);
@@ -168,6 +183,7 @@
         if (!item) return;
         nameEl.value = item.name;
         dateEl.value = item.base;
+        selectedPersonId = item.id;
         update();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }));
