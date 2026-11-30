@@ -50,6 +50,8 @@
     .history-select { flex: 1; min-width: 0; border: 0; padding: 0; color: inherit; background: transparent; text-align: left; font: inherit; cursor: pointer; }
     .delete-button { flex: 0 0 auto; border: 1px solid #e8c8ce; border-radius: 9px; padding: 9px 11px; color: #b14d5a; background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
     .empty { padding: 22px; border: 1px dashed #cbd7e5; border-radius: 14px; color: #8292a5; font-size: 15px; text-align: center; }
+    .backup-actions { display: flex; gap: 9px; margin-top: 12px; }
+    .backup-button { flex: 1; padding: 12px 8px; border: 1px solid #cbd7e5; border-radius: 11px; color: #486078; background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
     @media (min-width: 600px) { .wrap { padding-top: 58px; } .panel { padding: 28px; } }
   </style>
 </head>
@@ -81,6 +83,7 @@
     <section class="history" aria-label="저장된 이력">
       <div class="history-head"><h2>저장된 이력 <span id="count">0</span></h2><button class="clear-button" id="clearButton" type="button">전체 삭제</button></div>
       <div class="history-list" id="historyList"></div>
+      <div class="backup-actions"><button class="backup-button" id="exportButton" type="button">⬇️ 데이터 내보내기</button><button class="backup-button" id="importButton" type="button">⬆️ 데이터 가져오기</button><input id="importFile" type="file" accept="application/json,.json" hidden /></div>
     </section>
   </main>
   <script>
@@ -96,6 +99,9 @@
     const dueCount = document.querySelector('#dueCount');
     const dueNames = document.querySelector('#dueNames');
     const totalCount = document.querySelector('#totalCount');
+    const exportButton = document.querySelector('#exportButton');
+    const importButton = document.querySelector('#importButton');
+    const importFile = document.querySelector('#importFile');
     const format = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
     const shortFormat = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'numeric', day: 'numeric' });
     let history = JSON.parse(localStorage.getItem('dateTrackerHistory') || '[]').map(item => ({
@@ -136,6 +142,23 @@
       localStorage.setItem('dateTrackerHistory', JSON.stringify(history)); renderHistory();
     });
     clearButton.addEventListener('click', () => { if (history.length && confirm('저장된 이력을 모두 삭제할까요?')) { history = []; localStorage.removeItem('dateTrackerHistory'); renderHistory(); } });
+    exportButton.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ app: 'date-tracker', version: 1, exportedAt: new Date().toISOString(), history }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob); const link = document.createElement('a');
+      link.href = url; link.download = `날짜트레커-백업-${new Date().toISOString().slice(0, 10)}.json`; link.click(); URL.revokeObjectURL(url);
+    });
+    importButton.addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', async () => {
+      const file = importFile.files[0]; if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        const imported = Array.isArray(data) ? data : data.history;
+        if (!Array.isArray(imported) || imported.some(item => !item.name || !item.base || !item.target)) throw new Error('invalid');
+        history = imported.map(item => ({ ...item, id: item.id || Date.now() + Math.random(), records: item.records || [] }));
+        localStorage.setItem('dateTrackerHistory', JSON.stringify(history)); renderHistory(); alert('데이터를 가져왔습니다.');
+      } catch { alert('올바른 날짜 트레커 JSON 백업 파일이 아닙니다.'); }
+      importFile.value = '';
+    });
     function renderHistory() {
       countEl.textContent = history.length;
       updateDashboard();
