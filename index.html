@@ -14,7 +14,8 @@
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100svh; background: radial-gradient(circle at 85% 0%, #dcecff 0 24%, transparent 45%), #f4f7fb; }
     .wrap { width: min(100%, 650px); margin: auto; padding: max(28px, env(safe-area-inset-top)) 20px 36px; }
-    .brand { display: flex; align-items: center; gap: 11px; margin-bottom: 42px; font-weight: 800; letter-spacing: -.04em; }
+    .brand { display: flex; align-items: center; justify-content: space-between; gap: 11px; margin-bottom: 42px; font-weight: 800; letter-spacing: -.04em; }
+    .brand-title { display: flex; align-items: center; gap: 11px; }
     .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; color: white; background: #102a43; box-shadow: 0 8px 20px #102a4330; }
     .eyebrow { margin: 0 0 10px; color: #3874d8; font-size: 13px; font-weight: 800; letter-spacing: .12em; }
     h1 { margin: 0; font-size: clamp(34px, 9vw, 58px); line-height: 1.04; letter-spacing: -.065em; }
@@ -27,7 +28,8 @@
     .stat-number { margin: 0; font-size: 30px; font-weight: 850; letter-spacing: -.06em; }
     .stat-detail { margin: 4px 0 0; color: #e4f0fb; font-size: 12px; line-height: 1.45; }
     label { display: block; margin: 16px 0 9px; color: #486078; font-size: 16px; font-weight: 750; }
-    input { width: 100%; padding: 14px 15px; border: 1px solid #cbd7e5; border-radius: 12px; color: #102a43; background: #fff; font: inherit; font-size: 16px; }
+    input { display: block; width: 100%; max-width: 100%; min-width: 0; padding: 14px 15px; border: 1px solid #cbd7e5; border-radius: 12px; color: #102a43; background: #fff; font: inherit; font-size: 16px; }
+    input[type="date"] { width: 100%; max-width: 100%; min-width: 0; -webkit-appearance: none; appearance: none; }
     input:focus { outline: 3px solid #3874d826; border-color: #3874d8; }
     .result { margin-top: 22px; padding: 22px; border-radius: 17px; color: white; background: linear-gradient(135deg, #102a43, #1c496d); }
     .result small { color: #b9d4ec; font-size: 15px; }
@@ -50,6 +52,7 @@
     .history-select { flex: 1; min-width: 0; border: 0; padding: 0; color: inherit; background: transparent; text-align: left; font: inherit; cursor: pointer; }
     .delete-button { flex: 0 0 auto; border: 1px solid #e8c8ce; border-radius: 9px; padding: 9px 11px; color: #b14d5a; background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
     .empty { padding: 22px; border: 1px dashed #cbd7e5; border-radius: 14px; color: #8292a5; font-size: 15px; text-align: center; }
+    .refresh-button { border: 1px solid #cbd7e5; border-radius: 10px; padding: 9px 11px; color: #486078; background: #fff; font: inherit; font-size: 13px; cursor: pointer; }
     .backup-actions { display: flex; gap: 9px; margin-top: 12px; }
     .backup-button { flex: 1; padding: 12px 8px; border: 1px solid #cbd7e5; border-radius: 11px; color: #486078; background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
     @media (min-width: 600px) { .wrap { padding-top: 58px; } .panel { padding: 28px; } }
@@ -57,7 +60,7 @@
 </head>
 <body>
   <main class="wrap">
-    <div class="brand"><span class="brand-mark">90</span><span>날짜 트레커</span></div>
+    <div class="brand"><div class="brand-title"><span class="brand-mark">90</span><span>날짜 트레커</span></div><button class="refresh-button" id="refreshButton" type="button">↻ 새로고침</button></div>
     <p class="eyebrow">DATE TRACKER</p>
     <h1>90일 뒤를<br />한눈에 확인하세요.</h1>
     <p class="lead">사람 이름과 기준 날짜만 입력하면 90일 후 날짜를 자동으로 계산합니다. 매번 새로운 날짜를 넣어도 바로 업데이트됩니다.</p>
@@ -102,6 +105,7 @@
     const exportButton = document.querySelector('#exportButton');
     const importButton = document.querySelector('#importButton');
     const importFile = document.querySelector('#importFile');
+    document.querySelector('#refreshButton').addEventListener('click', () => window.location.reload());
     const format = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
     const shortFormat = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'numeric', day: 'numeric' });
     let history = JSON.parse(localStorage.getItem('dateTrackerHistory') || '[]').map(item => ({
