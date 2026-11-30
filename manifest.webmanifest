@@ -1,0 +1,9 @@
+{
+  "name": "90일 트레커",
+  "short_name": "90일 트레커",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#102a43",
+  "lang": "ko"
+}
